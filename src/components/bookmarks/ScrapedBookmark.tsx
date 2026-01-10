@@ -49,7 +49,7 @@ export function ScrapedBookmark({ bookmark }: ScrapedBookmarkProps) {
 				)}
 
 				<h3 className="font-semibold text-gray-100 mb-1 line-clamp-2">
-					{metascraperData.title || bookmark.title}
+					{metascraperData.title ?? bookmark.title}
 				</h3>
 
 				<p className="text-xs text-gray-400 line-clamp-2 mt-1 min-h-[2.5rem]">

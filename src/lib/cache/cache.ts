@@ -22,7 +22,7 @@ export function getCache(): CacheSchema {
 	}
 	try {
 		memoryCache = JSON.parse(readFileSync(CACHE_PATH, "utf-8"));
-		return memoryCache || {};
+		return memoryCache ?? {};
 	} catch (e) {
 		console.error("Failed to parse cache, returning empty object", e);
 		memoryCache = {};

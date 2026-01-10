@@ -64,7 +64,7 @@ export function GithubBookmark({ bookmark }: GithubBookmarkProps) {
 					{repoInfo.name}
 				</h3>
 				<p className="text-xs text-gray-400 line-clamp-2 mt-1 min-h-[2.5rem]">
-					{repoInfo.description || bookmark.title}
+					{repoInfo.description ?? bookmark.title}
 				</p>
 
 				<div className="mt-3 flex flex-wrap gap-2">
