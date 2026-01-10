@@ -11,11 +11,11 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
 
 	const query = `
         WITH RECURSIVE bookmark_path AS (
-            -- Start from subfolders of 'Other bookmarks' (unfiled)
+            -- Start from the main root folders
             SELECT id, title, CAST(title AS TEXT) AS full_path
             FROM moz_bookmarks
-            WHERE parent IN (SELECT id FROM moz_bookmarks WHERE guid = 'unfiled_____')
-            AND type = 2
+--             WHERE guid IN ('toolbar_____', 'menu________', 'unfiled_____', 'mobile______')
+            WHERE guid IN ('unfiled_____')
             
             UNION ALL
             
