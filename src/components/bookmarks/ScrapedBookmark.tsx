@@ -17,51 +17,51 @@ export function ScrapedBookmark({ bookmark }: ScrapedBookmarkProps) {
 			href={bookmark.url}
 			target="_blank"
 			rel="noopener noreferrer"
-			className="group p-4 bg-zinc-900 border border-zinc-800 rounded-xl hover:bg-zinc-800/80 hover:border-emerald-500/50 transition-all duration-300 flex flex-col justify-between h-full shadow-lg hover:shadow-emerald-500/10"
+			className="group p-4 bg-gray-900 border border-gray-800 rounded-lg hover:border-gray-700 transition-colors flex flex-col justify-between h-full"
 		>
 			<div>
 				<div className="flex items-start justify-between mb-3">
-					<div className="p-2 bg-emerald-500/10 rounded-lg group-hover:bg-emerald-500/20 transition-colors">
+					<div className="p-2 bg-gray-800 rounded group-hover:bg-gray-700 transition-colors">
 						{metascraperData.logo ? (
 							<img
 								src={metascraperData.logo}
 								alt=""
-								className="w-5 h-5 object-contain"
+								className="w-4 h-4 object-contain"
 							/>
 						) : (
-							<Globe size={20} className="text-emerald-400" />
+							<Globe size={18} className="text-gray-400" />
 						)}
 					</div>
 					<ExternalLink
-						size={16}
-						className="text-zinc-600 group-hover:text-zinc-400 transition-colors"
+						size={14}
+						className="text-gray-600 group-hover:text-gray-400 transition-colors"
 					/>
 				</div>
 
 				{metascraperData.image && (
-					<div className="mb-3 rounded-lg overflow-hidden h-32 w-full">
+					<div className="mb-3 rounded overflow-hidden h-32 w-full border border-gray-800">
 						<img
 							src={metascraperData.image}
 							alt=""
-							className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+							className="w-full h-full object-cover"
 						/>
 					</div>
 				)}
 
-				<h3 className="font-bold text-zinc-100 mb-1 line-clamp-2 group-hover:text-emerald-300">
+				<h3 className="font-semibold text-gray-100 mb-1 line-clamp-2">
 					{metascraperData.title || bookmark.title}
 				</h3>
 
-				<p className="text-xs text-zinc-400 line-clamp-2 mt-1 min-h-[2.5rem]">
+				<p className="text-xs text-gray-400 line-clamp-2 mt-1 min-h-[2.5rem]">
 					{metascraperData.description}
 				</p>
 			</div>
 
-			<div className="mt-4 pt-3 border-t border-zinc-800/50 flex items-center justify-between gap-2">
-				<span className="text-[10px] text-zinc-500 truncate font-mono">
+			<div className="mt-4 pt-3 border-t border-gray-800/50 flex items-center justify-between gap-2">
+				<span className="text-[10px] text-gray-500 truncate font-mono">
 					{hostname}
 				</span>
-				<span className="text-[10px] text-zinc-600 truncate max-w-[100px]">
+				<span className="text-[10px] text-gray-600 truncate max-w-[100px]">
 					{bookmark.fullPath}
 				</span>
 			</div>

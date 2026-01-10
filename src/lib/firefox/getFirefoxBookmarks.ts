@@ -4,6 +4,7 @@ export interface FirefoxBookmark {
 	url: string;
 	title: string;
 	fullPath: string;
+	dateAdded: number;
 }
 
 export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
@@ -27,7 +28,8 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
         SELECT DISTINCT
             p.url, 
             b.title,
-            bp.full_path as "fullPath"
+            bp.full_path as "fullPath",
+            b.dateAdded as "dateAdded"
         FROM 
             moz_bookmarks b
         JOIN 
