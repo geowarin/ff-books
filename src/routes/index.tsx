@@ -2,13 +2,25 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Bookmark, ExternalLink, Search } from "lucide-react";
 import { z } from "zod";
+import { getCache } from "@/lib/cache/cache.ts";
+import { enrichBookmarks } from "@/lib/cache/enrich.ts";
 import { getFirefoxBookmarks } from "@/lib/firefox/getFirefoxBookmarks.ts";
 import { getFirefoxDb } from "@/lib/firefox/getFirefoxDb.ts";
 
 const getBookmarks = createServerFn({ method: "GET" }).handler(async () => {
 	try {
 		const dbPath = await getFirefoxDb();
-		return getFirefoxBookmarks(dbPath);
+		const bookmarks = getFirefoxBookmarks(dbPath);
+		const cache = getCache();
+
+		// Trigger enrichment for up to 5 new bookmarks per page load
+		enrichBookmarks(bookmarks, 5);
+
+		// Merge cached data for the UI
+		return bookmarks.map((b) => ({
+			...b,
+			metadata: cache[b.url] || null,
+		}));
 	} catch (e) {
 		console.error(e);
 		throw e;
@@ -84,25 +96,42 @@ function App() {
 					>
 						<div>
 							<div className="flex items-start justify-between mb-2">
-								<div className="p-2 bg-gray-800 rounded-lg group-hover:bg-gray-700 transition-colors">
+								<div className="p-2 bg-gray-800 rounded-lg group-hover:bg-cyan-900/50 transition-colors">
 									<Bookmark size={20} className="text-cyan-400" />
 								</div>
-								<ExternalLink
-									size={16}
-									className="text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity"
-								/>
+								<div className="flex items-center gap-2">
+									{bookmark.metadata?.repoInfo && (
+										<span className="text-[10px] font-medium bg-cyan-900/30 text-cyan-400 px-2 py-0.5 rounded-full border border-cyan-800/50">
+											{bookmark.metadata.repoInfo.stars.toLocaleString()} ★
+										</span>
+									)}
+									<ExternalLink
+										size={16}
+										className="text-gray-600 group-hover:text-gray-400 transition-colors"
+									/>
+								</div>
 							</div>
 							<h3 className="font-semibold text-gray-100 mb-1 line-clamp-2 group-hover:text-white">
 								{bookmark.title}
 							</h3>
+							{bookmark.metadata?.metascraperData?.description && (
+								<p className="text-xs text-gray-400 line-clamp-2 mt-1">
+									{bookmark.metadata.metascraperData.description}
+								</p>
+							)}
+							{bookmark.metadata?.repoInfo?.language && (
+								<div className="mt-2 flex items-center gap-2">
+									<span className="text-[10px] bg-gray-800 text-gray-300 px-1.5 py-0.5 rounded border border-gray-700">
+										{bookmark.metadata.repoInfo.language}
+									</span>
+								</div>
+							)}
 						</div>
-						<div className="mt-4 flex items-center gap-2">
-							<span className="text-xs text-gray-500 truncate max-w-[250px]">
-								{bookmark.url}
+						<div className="mt-4 flex items-center justify-between gap-2">
+							<span className="text-[10px] text-gray-500 truncate max-w-[200px] font-mono">
+								{new URL(bookmark.url).hostname}
 							</span>
-						</div>
-						<div className="mt-4 flex items-center gap-2">
-							<span className="text-xs text-gray-500 truncate max-w-[250px]">
+							<span className="text-[10px] text-gray-600 truncate max-w-[150px]">
 								{bookmark.fullPath}
 							</span>
 						</div>
