@@ -11,11 +11,15 @@ import { getFirefoxDb } from "@/lib/firefox/getFirefoxDb.ts";
 const getBookmarks = createServerFn({ method: "GET" }).handler(async () => {
 	try {
 		const dbPath = await getFirefoxDb();
-		const bookmarks = getFirefoxBookmarks(dbPath);
+		const bookmarks = getFirefoxBookmarks(dbPath)
+			.filter((b) => b.fullPath.startsWith("menu/Other Bookmarks"))
+			.map((b) => ({
+				...b,
+				fullPath: b.fullPath.replace("menu/Other Bookmarks", ""),
+			}));
 		const cache = getCache();
 
-		// Trigger enrichment for up to 5 new bookmarks per page load
-		enrichBookmarks(bookmarks, 5);
+		enrichBookmarks(bookmarks);
 
 		// Merge cached data for the UI
 		return bookmarks.map((b) => ({

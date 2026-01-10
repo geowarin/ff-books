@@ -11,11 +11,10 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
 
 	const query = `
         WITH RECURSIVE bookmark_path AS (
-            -- Start from the main root folders
+            -- Start ONLY from the main root folders to avoid path duplication
             SELECT id, title, CAST(title AS TEXT) AS full_path
             FROM moz_bookmarks
---             WHERE guid IN ('toolbar_____', 'menu________', 'unfiled_____', 'mobile______')
-            WHERE guid IN ('unfiled_____')
+            WHERE guid IN ('toolbar_____', 'menu________', 'unfiled_____', 'mobile______')
             
             UNION ALL
             
@@ -23,7 +22,7 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
             SELECT b.id, b.title, p.full_path || '/' || b.title
             FROM moz_bookmarks b
             JOIN bookmark_path p ON b.parent = p.id
-            WHERE b.type = 2
+            WHERE b.type = 2 -- type 2 is a folder
         )
         SELECT DISTINCT
             p.url, 
@@ -37,7 +36,7 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
             bookmark_path bp ON b.parent = bp.id
         WHERE 
             p.url LIKE 'http%'
-            AND b.type = 1;
+            AND b.type = 1; -- type 1 is a bookmark
     `;
 
 	const bookmarks = db.prepare(query).all() as FirefoxBookmark[];

@@ -32,6 +32,13 @@ export async function enrichBookmarks(
 						const data = await crawl(bookmark.url);
 						if (data) {
 							updateCache(bookmark.url, data);
+						} else {
+							// If crawl returns undefined (e.g. error), we still want to mark it as crawled
+							// to avoid retrying indefinitely and to show a "broken" state if metadata is missing.
+							updateCache(bookmark.url, {
+								repoInfo: undefined,
+								metascraperData: undefined,
+							});
 						}
 						// Polite delay
 						await new Promise((r) => setTimeout(r, 1000));
