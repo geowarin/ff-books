@@ -28,7 +28,6 @@ export async function getFirefoxDb() {
 			await copyFile(src, dest);
 		} catch (err) {
 			// If the main DB is missing, that's a real error.
-			// If -wal or -shm are missing, it's usually fine.
 			if (file === "places.sqlite") throw err;
 		}
 	}
