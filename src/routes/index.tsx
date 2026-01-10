@@ -17,10 +17,7 @@ import { getFirefoxDb } from "@/lib/firefox/getFirefoxDb.ts";
 const getBookmarks = createServerFn({ method: "GET" }).handler(async () => {
 	try {
 		const dbPath = await getFirefoxDb();
-		const bookmarks = getFirefoxBookmarks(dbPath).map((b) => ({
-			...b,
-			fullPath: b.fullPath.replace(/^(menu|toolbar|unfiled|mobile)\//, ""),
-		}));
+		const bookmarks = getFirefoxBookmarks(dbPath);
 		const cache = getCache();
 
 		enrichBookmarks(bookmarks);

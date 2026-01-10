@@ -5,6 +5,7 @@ import { filterAndSortBookmarks } from "./filter";
 describe("filterAndSortBookmarks", () => {
 	const mockBookmarks: BookmarkWithMetadata[] = [
 		{
+			id: 1,
 			title: "GitHub Repo",
 			url: "https://github.com/user/repo",
 			dateAdded: 100,
@@ -26,6 +27,7 @@ describe("filterAndSortBookmarks", () => {
 			},
 		},
 		{
+			id: 2,
 			title: "Website",
 			url: "https://example.com",
 			dateAdded: 200,
@@ -52,7 +54,6 @@ describe("filterAndSortBookmarks", () => {
 			searchQuery: "cool",
 			sort: "dateAdded",
 			type: "all",
-			language: "",
 		});
 		expect(result).toHaveLength(1);
 		expect(result[0].title).toBe("GitHub Repo");
@@ -63,7 +64,6 @@ describe("filterAndSortBookmarks", () => {
 			searchQuery: "",
 			sort: "dateAdded",
 			type: "github",
-			language: "",
 		});
 		expect(result).toHaveLength(1);
 		expect(result[0].title).toBe("GitHub Repo");
@@ -74,7 +74,6 @@ describe("filterAndSortBookmarks", () => {
 			searchQuery: "",
 			sort: "dateAdded",
 			type: "all",
-			language: "",
 		});
 		expect(result[0].url).toBe("https://example.com");
 		expect(result[1].url).toBe("https://github.com/user/repo");

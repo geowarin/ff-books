@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 
 export interface FirefoxBookmark {
+	id: number;
 	url: string;
 	title: string;
 	fullPath: string;
@@ -26,6 +27,7 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
             WHERE b.type = 2 -- type 2 is a folder
         )
         SELECT DISTINCT
+            b.id,
             p.url, 
             b.title,
             bp.full_path as "fullPath",
