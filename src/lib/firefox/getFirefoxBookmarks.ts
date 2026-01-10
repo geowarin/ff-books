@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import Database from "better-sqlite3";
 
 export interface FirefoxBookmark {
 	url: string;
@@ -8,6 +8,8 @@ export interface FirefoxBookmark {
 }
 
 export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
+	const db = new Database(dbPath, { readonly: true });
+
 	const query = `
         WITH RECURSIVE bookmark_path AS (
             -- Start from subfolders of 'Other bookmarks' (unfiled or custom 'Other Bookmarks' folder)
@@ -27,8 +29,8 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
         SELECT 
             p.url, 
             b.title,
-            bp.full_path,
-            (SELECT title FROM moz_bookmarks WHERE id = bp.top_parent_id) as top_folder_name
+            bp.full_path as "fullPath",
+						(SELECT title FROM moz_bookmarks WHERE id = bp.top_parent_id) as "topFolder"
         FROM 
             moz_bookmarks b
         JOIN 
@@ -40,17 +42,9 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
             AND b.type = 1;
     `;
 
-	const output = execSync(
-		`sqlite3 ${dbPath} -separator '|||' "${query}"`,
-	).toString();
+	const bookmarks = db.prepare(query).all() as FirefoxBookmark[];
 
-	const lines = output.split("\n").filter((line) => line.trim() !== "");
-	const bookmarks: FirefoxBookmark[] = [];
-
-	for (const line of lines) {
-		const [url, title, fullPath, topFolder] = line.split("|||");
-		bookmarks.push({ url, title, fullPath, topFolder });
-	}
+	db.close();
 
 	return bookmarks;
 }
