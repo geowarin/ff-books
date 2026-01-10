@@ -4,7 +4,6 @@ export interface FirefoxBookmark {
 	url: string;
 	title: string;
 	fullPath: string;
-	topFolder: string;
 }
 
 export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
@@ -12,25 +11,24 @@ export function getFirefoxBookmarks(dbPath: string): FirefoxBookmark[] {
 
 	const query = `
         WITH RECURSIVE bookmark_path AS (
-            -- Start from subfolders of 'Other bookmarks' (unfiled or custom 'Other Bookmarks' folder)
-            SELECT id, title, CAST(title AS TEXT) AS full_path, id as top_parent_id
+            -- Start from subfolders of 'Other bookmarks' (unfiled)
+            SELECT id, title, CAST(title AS TEXT) AS full_path
             FROM moz_bookmarks
-            WHERE parent IN (SELECT id FROM moz_bookmarks WHERE guid = 'unfiled_____' OR title = 'Other Bookmarks')
+            WHERE parent IN (SELECT id FROM moz_bookmarks WHERE guid = 'unfiled_____')
             AND type = 2
             
             UNION ALL
             
             -- Recursively join subfolders
-            SELECT b.id, b.title, p.full_path || '/' || b.title, p.top_parent_id
+            SELECT b.id, b.title, p.full_path || '/' || b.title
             FROM moz_bookmarks b
             JOIN bookmark_path p ON b.parent = p.id
             WHERE b.type = 2
         )
-        SELECT 
+        SELECT DISTINCT
             p.url, 
             b.title,
-            bp.full_path as "fullPath",
-						(SELECT title FROM moz_bookmarks WHERE id = bp.top_parent_id) as "topFolder"
+            bp.full_path as "fullPath"
         FROM 
             moz_bookmarks b
         JOIN 

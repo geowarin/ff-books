@@ -31,11 +31,11 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="en">
+		<html lang="en" className="dark">
 			<head>
 				<HeadContent />
 			</head>
-			<body>
+			<body className="min-h-screen bg-gray-950">
 				<Header />
 				{children}
 				<TanStackDevtools
