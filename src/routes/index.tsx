@@ -23,6 +23,7 @@ export const Route = createFileRoute("/")({
 	component: App,
 	validateSearch: (search) => bookmarksSearchSchema.parse(search),
 	loader: async () => await getBookmarks(),
+	staleTime: 60_000,
 });
 
 function App() {
@@ -61,7 +62,7 @@ function App() {
 								navigate({
 									search: (prev) => ({
 										...prev,
-										q: e.target.value,
+										q: e.target.value || undefined,
 									}),
 									replace: true,
 								});
