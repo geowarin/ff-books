@@ -23,20 +23,70 @@ export interface RepoInfo {
 	homepage: string | null;
 }
 
+export function parseGithubRepoUrl(
+	url: string,
+): { owner: string; repo: string } | undefined {
+	try {
+		const parsedUrl = new URL(url);
+		if (parsedUrl.hostname !== "github.com") {
+			return undefined;
+		}
+
+		const pathSegments = parsedUrl.pathname.split("/").filter(Boolean);
+
+		// A GitHub repo URL should have exactly 2 segments: owner and repo
+		// Example: /ocornut/imgui
+		if (pathSegments.length !== 2) {
+			return undefined;
+		}
+
+		const [owner, repoWithExt] = pathSegments;
+
+		// Reserved GitHub keywords that can appear as the first segment of a 2-segment path
+		// but do not represent a user/org repository root.
+		const reservedPaths = new Set([
+			"orgs",
+			"topics",
+			"trending",
+			"explore",
+			"marketplace",
+			"settings",
+			"notifications",
+			"search",
+			"login",
+			"join",
+			"collections",
+			"events",
+			"sponsors",
+			"customer-stories",
+			"team",
+			"enterprise",
+			"pricing",
+			"readme",
+		]);
+
+		if (reservedPaths.has(owner)) {
+			return undefined;
+		}
+
+		const repo = repoWithExt.replace(/\.git$/, "");
+
+		return { owner, repo };
+	} catch {
+		return undefined;
+	}
+}
+
 export async function getGithubRepoInfo(
 	url: string,
 ): Promise<RepoInfo | undefined> {
 	try {
-		const match = url.match(/github\.com\/([^/]+)\/([^/]+)/);
-		if (!match) {
+		const parsed = parseGithubRepoUrl(url);
+		if (!parsed) {
 			return undefined;
 		}
 
-		const owner = match[1];
-		let repo = match[2];
-
-		// Remove .git or trailing slash or deep paths
-		repo = repo.split(/[#?/]/)[0].replace(/\.git$/, "");
+		const { owner, repo } = parsed;
 
 		const { data } = await octokit.rest.repos.get({
 			owner,
