@@ -1,3 +1,4 @@
+import { Impit } from "impit";
 import metascraper from "metascraper";
 import metascraperAuthor from "metascraper-author";
 import metascraperDescription from "metascraper-description";
@@ -23,7 +24,10 @@ export async function metascrape(
 	url: string,
 ): Promise<MetascraperData | undefined> {
 	try {
-		const response = await fetch(url);
+		const impit = new Impit({
+			browser: "firefox",
+		});
+		const response = await impit.fetch(url);
 		if (!response.ok) {
 			console.error(`Failed to fetch ${url}: ${response.statusText}`);
 			return undefined;

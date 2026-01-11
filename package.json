@@ -23,6 +23,7 @@
     "@tanstack/store": "^0.7.0",
     "better-sqlite3": "^12.6.0",
     "highlight.js": "^11.11.1",
+    "impit": "^0.8.1",
     "lucide-react": "^0.544.0",
     "metascraper": "^5.49.15",
     "metascraper-author": "^5.49.15",
