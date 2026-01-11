@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { RescrapeButton } from "@/components/bookmarks/RescrapeButton.tsx";
 import { BookmarkList } from "@/components/index/BookmarkList.tsx";
 import { FilterControls } from "@/components/index/FilterControls.tsx";
 import { SearchBar } from "@/components/index/SearchBar.tsx";
@@ -10,7 +11,7 @@ import {
 	type TypeOption,
 } from "@/lib/bookmarks/filter.ts";
 import { getCache } from "@/lib/cache/cache.ts";
-import { enrichBookmarks } from "@/lib/cache/enrich.ts";
+import { enrichBookmarksInBackground } from "@/lib/cache/enrich.ts";
 import { getFirefoxBookmarks } from "@/lib/firefox/getFirefoxBookmarks.ts";
 import { getFirefoxDb } from "@/lib/firefox/getFirefoxDb.ts";
 
@@ -20,7 +21,7 @@ const getBookmarks = createServerFn({ method: "GET" }).handler(async () => {
 		const bookmarks = getFirefoxBookmarks(dbPath);
 		const cache = getCache();
 
-		enrichBookmarks(bookmarks);
+		enrichBookmarksInBackground(bookmarks);
 
 		return bookmarks.map((b) => ({
 			...b,
@@ -46,7 +47,7 @@ const bookmarksSearchSchema = z.object({
 
 export const Route = createFileRoute("/")({
 	component: App,
-	validateSearch: (search) => bookmarksSearchSchema.parse(search),
+	validateSearch: bookmarksSearchSchema.parse,
 	loader: async () => await getBookmarks(),
 	staleTime: 60_000,
 });
@@ -83,9 +84,19 @@ function App() {
 			<header className="mb-10">
 				<div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
 					<div>
-						<h1 className="text-3xl font-bold text-gray-100 mb-1">
-							Firefox Bookmarks
-						</h1>
+						<div className="flex items-center gap-4 mb-1">
+							<h1 className="text-3xl font-bold text-gray-100">
+								Firefox Bookmarks
+							</h1>
+							{filteredBookmarks.length > 0 && (
+								<RescrapeButton
+									urls={filteredBookmarks.map((b) => b.url)}
+									className="flex items-center gap-2 px-3 py-1 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-full border border-gray-700 transition-colors disabled:opacity-50"
+								>
+									Rescrape All ({filteredBookmarks.length})
+								</RescrapeButton>
+							)}
+						</div>
 						<p className="text-gray-500">Explore and manage your bookmarks.</p>
 					</div>
 					<div className="flex flex-col gap-4 w-full md:w-auto">

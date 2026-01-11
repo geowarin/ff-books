@@ -1,6 +1,7 @@
 import { AlertTriangle, ExternalLink, Star, Terminal } from "lucide-react";
 import type { CacheEntry } from "@/lib/cache/cache.ts";
 import type { FirefoxBookmark } from "@/lib/firefox/getFirefoxBookmarks.ts";
+import { RescrapeButton } from "./RescrapeButton.tsx";
 
 interface GithubBookmarkProps {
 	bookmark: FirefoxBookmark & { metadata: CacheEntry | null };
@@ -16,13 +17,15 @@ export function GithubBookmark({ bookmark }: GithubBookmarkProps) {
 			Date.now() - 365 * 24 * 60 * 60 * 1000;
 
 	return (
-		<a
-			href={bookmark.url}
-			target="_blank"
-			rel="noopener noreferrer"
-			className="group p-4 bg-gray-900 border border-gray-800 rounded-lg hover:border-gray-700 transition-colors flex flex-col justify-between h-full"
-		>
-			<div>
+		<div className="group p-4 bg-gray-900 border border-gray-800 rounded-lg hover:border-gray-700 transition-colors flex flex-col justify-between h-full relative">
+			<a
+				href={bookmark.url}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="absolute inset-0 z-0"
+				aria-label={`Open ${repoInfo.name}`}
+			/>
+			<div className="relative z-10 pointer-events-none flex flex-col h-full">
 				<div className="flex items-start justify-between mb-3">
 					<div className="flex items-center gap-3">
 						<div className="p-2 bg-gray-800 rounded group-hover:bg-gray-700 transition-colors">
@@ -38,7 +41,8 @@ export function GithubBookmark({ bookmark }: GithubBookmarkProps) {
 							</div>
 						)}
 					</div>
-					<div className="flex items-center gap-2">
+					<div className="flex items-center gap-2 pointer-events-auto">
+						<RescrapeButton urls={[bookmark.url]} />
 						<span className="text-[10px] font-bold text-gray-400 px-2 py-0.5 rounded border border-gray-800 flex items-center gap-1">
 							<Star size={10} fill="currentColor" />
 							{repoInfo.stars.toLocaleString()}
@@ -79,16 +83,16 @@ export function GithubBookmark({ bookmark }: GithubBookmarkProps) {
 						</span>
 					)}
 				</div>
-			</div>
 
-			<div className="mt-4 pt-3 border-t border-gray-800/50 flex items-center justify-between gap-2">
-				<span className="text-[10px] text-gray-500 truncate font-mono">
-					github.com
-				</span>
-				<span className="text-[10px] text-gray-600 truncate max-w-[100px]">
-					{bookmark.fullPath}
-				</span>
+				<div className="mt-auto pt-3 border-t border-gray-800/50 flex items-center justify-between gap-2">
+					<span className="text-[10px] text-gray-500 truncate font-mono">
+						github.com
+					</span>
+					<span className="text-[10px] text-gray-600 truncate max-w-[100px]">
+						{bookmark.fullPath}
+					</span>
+				</div>
 			</div>
-		</a>
+		</div>
 	);
 }
