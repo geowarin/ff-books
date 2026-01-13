@@ -13,7 +13,15 @@ const config = defineConfig({
 			projects: ["./tsconfig.json"],
 		}),
 		tailwindcss(),
-		tanstackStart(),
+		tanstackStart({
+			prerender: {
+				// Enable prerendering
+				enabled: true,
+
+				// Enable if you need pages to be at `/page/index.html` instead of `/page.html`
+				autoSubfolderIndex: true,
+			},
+		}),
 		viteReact(),
 	],
 	optimizeDeps: { exclude: ["impit"] },

@@ -49,7 +49,8 @@ export const Route = createFileRoute("/")({
 	component: App,
 	validateSearch: bookmarksSearchSchema.parse,
 	loader: async () => await getBookmarks(),
-	staleTime: 60_000,
+	staleTime: Infinity,
+	ssr: "data-only",
 });
 
 function App() {
